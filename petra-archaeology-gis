@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Petra Archaeological Map - Jordan</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        .info-box {
+            position: absolute; top: 10px; right: 10px; z-index: 1000;
+            background: rgba(255, 255, 255, 0.92); padding: 15px;
+            border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            max-width: 290px;
+        }
+        h3 { margin: 0 0 5px 0; color: #b5492c; }
+        p { margin: 0; font-size: 13px; color: #333; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+<div class="info-box">
+    <h3>Petra (c. 312 BCE – 106 CE)</h3>
+    <p><strong>Civilization:</strong> Nabataean Kingdom<br>
+    <strong>Location:</strong> Ma'an Governorate, Southern Jordan<br>
+    <strong>Architecture:</strong> Rock-cut sandstone facades & advanced desert hydraulic engineering.</p>
+</div>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Center map on Petra's main valley (Zoom level 15 shows the canyon and major monuments)
+    var map = L.map('map').setView([30.3285, 35.4444], 15);
+
+    // Real Satellite Imagery Layer (Esri World Imagery)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
+    }).addTo(map);
+
+    // Key architectural landmarks of Petra (GeoJSON format)
+    var petraSites = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Al-Khazneh (The Treasury)",
+                    "description": "40-meter-high Hellenistic-inspired rock-cut royal tomb carved directly into the rose-red sandstone cliff at the end of the Siq."
+                },
+                "geometry": { "type": "Point", "coordinates": [35.4516, 30.3222] }
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "The Great Theatre",
+                    "description": "Rock-cut auditorium originally carved by the Nabataeans for ~4,000 spectators and later expanded by the Romans."
+                },
+                "geometry": { "type": "Point", "coordinates": [35.4470, 30.3249] }
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": "Ad-Deir (The Monastery)",
+                    "description": "Monumental rock-cut facade (47m wide by 48m high) situated high in the northwestern hills, reached via 800 rock-cut steps."
+                },
+                "geometry": { "type": "Point", "coordinates": [35.4304, 30.3384] }
+            }
+        ]
+    };
+
+    // Add markers and popups to the map
+    L.geoJSON(petraSites, {
+        onEachFeature: function (feature, layer) {
+            layer.bindPopup(
+                "<b>" + feature.properties.name + "</b><br>" + 
+                feature.properties.description
+            );
+        }
+    }).addTo(map);
+</script>
+
+</body>
+</html>
